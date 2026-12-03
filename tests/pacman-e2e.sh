@@ -109,9 +109,9 @@ gpgv --keyring "$work/client-keyring.gpg" "$work/filtered.db.sig" "$work/filtere
 curl -fsS "$base/filtered.files" > "$work/filtered.files"
 curl -fsS "$base/filtered.files.sig" > "$work/filtered.files.sig"
 gpgv --keyring "$work/client-keyring.gpg" "$work/filtered.files.sig" "$work/filtered.files"
-cmp "$mirror/pacfilter-allowed-1.0-1-any.pkg.tar.zst.sig" <(
-    curl -fsS "$base/pacfilter-allowed-1.0-1-any.pkg.tar.zst.sig"
-)
+package_signature="pacfilter-allowed-1.0-1-any.pkg.tar.zst.sig"
+curl -fsS "$base/$package_signature" > "$work/$package_signature"
+test "$(sha256sum < "$mirror/$package_signature")" = "$(sha256sum < "$work/$package_signature")"
 test "$(curl -s -o /dev/null -w '%{http_code}' "$base/pacfilter-excluded-1.0-1-any.pkg.tar.zst")" = 404
 
 cat > "$work/pacman.conf" <<CONFIG
