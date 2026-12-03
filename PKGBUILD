@@ -8,6 +8,7 @@ url='https://github.com/xxanqw/pacfilter'
 license=('MIT')
 depends=('glibc' 'gcc-libs' 'ca-certificates' 'xz')
 makedepends=('cargo' 'pkgconf')
+options=('!lto')
 optdepends=('gnupg: sign generated databases and verify upstream database signatures')
 backup=('etc/pacfilter/config.toml')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
