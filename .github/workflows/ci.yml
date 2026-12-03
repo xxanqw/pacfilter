@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - name: Test with Arch Linux pacman
+        run: |
+          docker run --rm --volume "$PWD:/work:ro" archlinux:base /bin/bash -ec '
+            pacman -Syu --noconfirm --needed curl python gnupg
+            /work/tests/pacman-e2e.sh /work/target/release/pacfilter
+          '
+      - name: Build container image
+        run: docker build -t pacfilter:ci .

@@ -1,0 +1,53 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: test "$GITHUB_REF_NAME" = "v$(awk -F'\"' '/^version = /{print $2; exit}' Cargo.toml)"
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - name: Archive release
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p dist "pacfilter-$ARCH"
+          cp target/release/pacfilter LICENSE README.md "pacfilter-$ARCH/"
+          cp -r examples packaging "pacfilter-$ARCH/"
+          tar -czf "dist/pacfilter-$GITHUB_REF_NAME-linux-$ARCH.tar.gz" "pacfilter-$ARCH"
+          (cd dist && sha256sum ./*.tar.gz > "SHA256SUMS-$ARCH")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacfilter-linux-${{ matrix.arch }}
+          path: dist/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pacfilter-linux-*
+          merge-multiple: true
+      - name: Publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ./*.tar.gz ./SHA256SUMS-*

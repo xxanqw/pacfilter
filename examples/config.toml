@@ -1,0 +1,23 @@
+[server]
+listen = "127.0.0.1:8080"
+repository = "pacfilter"
+delivery = "proxy"
+
+[sync]
+interval = "30m"
+state_dir = "/var/lib/pacfilter"
+keep_last_good = true
+retain_snapshots = 3
+
+[cache]
+enabled = false
+max_size = "2GiB"
+
+[validation]
+# Assume dependencies outside the selection are available in the existing Arch repos.
+external = ["*"]
+
+[[source]]
+name = "extra"
+url = "https://geo.mirror.pkgbuild.com/extra/os/x86_64/"
+allow = ["ripgrep"]

@@ -1,0 +1,52 @@
+[server]
+repository = "cachyos-filtered"
+
+[sync]
+state_dir = "/var/lib/pacfilter"
+interval = "30m"
+keep_last_good = true
+
+[validation]
+external = ["*"]
+required = ["linux-cachyos", "linux-cachyos-eac", "nvidia-utils"]
+
+[[validation.group]]
+name = "cachyos-kernel"
+packages = ["linux-cachyos", "linux-cachyos-nvidia-open"]
+same_version = true
+
+[[validation.group]]
+name = "cachyos-eac-kernel"
+packages = ["linux-cachyos-eac", "linux-cachyos-eac-nvidia-open"]
+same_version = true
+
+[[validation.group]]
+name = "nvidia-userspace"
+packages = ["nvidia-utils", "lib32-nvidia-utils", "opencl-nvidia", "lib32-opencl-nvidia"]
+same_version = true
+ignore_pkgrel = true
+
+[[source]]
+name = "cachyos-v3"
+url = "https://mirror.cachyos.org/repo/x86_64_v3/cachyos-v3/"
+priority = 100
+allow = [
+    "linux-cachyos",
+    "linux-cachyos-nvidia-open",
+    "nvidia-utils",
+    "lib32-nvidia-utils",
+    "opencl-nvidia",
+    "lib32-opencl-nvidia",
+]
+
+[[source]]
+name = "cachyos"
+url = "https://mirror.cachyos.org/repo/x86_64/cachyos/"
+priority = 50
+allow = [
+    "linux-cachyos-eac",
+    "linux-cachyos-eac-nvidia-open",
+    "cachyos-eac-signing-key",
+    "systemd-boot-cachyos-signed",
+    "cachyos-keyring",
+]

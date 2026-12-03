@@ -1,0 +1,35 @@
+[Unit]
+Description=Pacfilter repository proxy
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=pacfilter
+Group=pacfilter
+ExecStart=/usr/bin/pacfilter serve
+Restart=on-failure
+RestartSec=5s
+StateDirectory=pacfilter
+StateDirectoryMode=0750
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target
