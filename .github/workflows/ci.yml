@@ -24,5 +24,9 @@ jobs:
             pacman -Syu --noconfirm --needed curl python gnupg
             /work/tests/pacman-e2e.sh /work/target/release/pacfilter
           '
-      - name: Build container image
-        run: docker build -t pacfilter:ci .
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pacfilter:ci .
+      - run: docker run --rm pacfilter:ci --version

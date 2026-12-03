@@ -1,14 +1,13 @@
 FROM rust:1.90-trixie AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
-RUN cargo fetch --locked
 COPY src ./src
 COPY examples ./examples
-RUN cargo build --frozen --release
+RUN cargo build --locked --release
 
 FROM debian:trixie-slim
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates gpg gpg-agent gpgv liblzma5 \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates gpg gpg-agent gpgv liblzma5 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 991 pacfilter \
     && useradd --system --uid 991 --gid 991 --home-dir /var/lib/pacfilter pacfilter \
